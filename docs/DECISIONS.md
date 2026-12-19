@@ -68,6 +68,15 @@ Começar com Supabase Realtime e autoridade nos Workers; migrar para Durable Obj
 ### R9. Memória sem vetores no MVP
 Busca textual do Postgres no lugar de embeddings (menor custo e complexidade); embeddings ficam como P2.
 
+### R10 (Fase 1). Regras de sala no banco
+Criar/entrar na sala, campanha e eventos são **funções SQL** executadas só pelo Worker (service role); o cliente só lê, via RLS. Motivo: atomicidade, testes sem conta externa. Custo: lógica fora do TypeScript.
+
+### R11 (Fase 1). Autenticação no Worker
+O Worker confirma o token chamando o Supabase (`/auth/v1/user`) em vez de verificar JWT localmente (funciona com qualquer tipo de assinatura). Trocar por verificação local se a latência incomodar.
+
+### R12 (Fase 1). Regras de produto assumidas
+Campanha exige ao menos 2 jogadores na sala; uma campanha por sala; código de convite vale 24 h; 5 salas por hora por usuário. Revisáveis.
+
 ## Pendentes
 | ID | Pergunta | Por que importa | Se adiar |
 |----|----------|-----------------|----------|

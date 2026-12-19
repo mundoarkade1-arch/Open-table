@@ -1,0 +1,22 @@
+{
+  "name": "open-table",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc -b apps/web apps/api packages/rules-engine",
+    "test": "vitest run",
+    "build": "npm run build -w apps/web",
+    "check:bundle": "node scripts/check-bundle.mjs apps/web/dist",
+    "measure": "tsx apps/api/scripts/measure.ts"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.0",
+    "typescript": "^5.6.0",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}
