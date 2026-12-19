@@ -54,10 +54,19 @@ Status possíveis: **APROVADA** (definida pelo proprietário) · **RECOMENDADA**
 3. **Impacto:** custo inicial zero, se os limites se confirmarem.
 4. **Complexidade:** média.
 5. **Possíveis problemas:** limites do Realtime e do plano gratuito do banco; pausa de projetos inativos (**NÃO VERIFICADA**).
-6. **Recomendação:** manter como hipótese até a Etapa 2. Alternativa a avaliar: Durable Objects da Cloudflare para a sala em tempo real.
+6. **Recomendação (atualizada após a pesquisa em `TECH_STACK.md`):** manter a stack com 3 ressalvas: motor de regras leve (Workers Free dá 10 ms de CPU por requisição), plano de exportação (projeto Free pausa após 1 semana inativo e não tem backup automático) e IA sempre opcional. Alternativa para a sala em tempo real: Durable Object por sala (ver `MULTIPLAYER.md`).
 
 ### R6. Idioma
 Interface em português do Brasil, textos preparados para tradução futura.
+
+### R7. Contrato de eventos e esqueleto do motor na Fase 1
+Adiantar `events`/`seq`/`expected_version`/`Idempotency-Key` e RNG com seed para a Fase 1 (ver `DEVELOPMENT_ROADMAP.md`). Evita retrabalho na Fase 3.
+
+### R8. Tempo real
+Começar com Supabase Realtime e autoridade nos Workers; migrar para Durable Object por sala se a concorrência ou a cota exigir. Mesma interface de eventos nos dois casos.
+
+### R9. Memória sem vetores no MVP
+Busca textual do Postgres no lugar de embeddings (menor custo e complexidade); embeddings ficam como P2.
 
 ## Pendentes
 | ID | Pergunta | Por que importa | Se adiar |
@@ -67,4 +76,4 @@ Interface em português do Brasil, textos preparados para tradução futura.
 | P3 | Estilo visual (pixel art, ilustrado, outro) | Define assets e licenças | Não bloqueia a especificação; bloqueia a Fase 3 |
 
 ## Não verificadas
-Limites e preços de Supabase, Cloudflare, provedores de IA, Phaser e licenças de assets. A Etapa 2 resolve.
+Lista completa e prazos em `GAPS_REPORT.md`. Os limites do Supabase Free e do Workers Free foram lidos em fontes oficiais em 2026-12-19 (ver `TECH_STACK.md`); Pages, Ollama, Web Speech, licenças de assets e cota real de IA continuam NÃO VERIFICADOS.
