@@ -106,3 +106,33 @@ Canais: `room:{room_id}` (público da sala) e `user:{user_id}` (privado). Envelo
 | `presence.changed` | room | quem está online |
 | `ai.degraded` | room | "mestre em modo simples" |
 Regra: evento realtime **informa**; o cliente confirma o estado pelo `seq`. Evento fora de ordem → busca o delta (`/state?since=`).
+
+
+---
+
+# Implementado (Fases 1–6): contratos reais
+
+Auth: `Authorization: Bearer <JWT Supabase>`. Erros: `{ "error": { "code", "message", "details" } }` com `400 invalid_input`, `401 unauthenticated`, `403 forbidden`, `404 not_found`, `409 duplicate|version_conflict`, `422 rule_violation|room_full`, `429 rate_limited`, `502 invalid_ai_output`, `503 ai_unavailable`. Limites por usuário e rota (por instância do Worker): 60/min geral, 90/min comandos, 10/min ações livres.
+
+| Método e rota | Quem | O que faz |
+|---|---|---|
+| `GET /v1/adventures` | logado | Aventuras prontas e se há IA configurada |
+| `POST /v1/rooms` `{name,max_players}` | logado | Cria sala → `{room_id, invite_code, join_url}` |
+| `POST /v1/rooms/join` `{invite_code}` | logado | Entra na sala |
+| `POST /v1/campaigns` `{room_id, mode, adventure, description?, base?}` + `Idempotency-Key` | dono | Inicia campanha. `adventure`: `barca`, `ruinas`, `festival`, `ai`, `custom` |
+| `GET /v1/campaigns/{id}/view?since=N` | membro | `{version, view, events}`; `view` já filtrada para quem pede |
+| `POST /v1/campaigns/{id}/commands` `{cmd}` + `Idempotency-Key` | membro | Executa um comando do motor |
+| `POST /v1/campaigns/{id}/actions` `{character_id, text}` | dono do personagem | Ação em texto livre interpretada pela IA; `503 ai_unavailable` com `details.fallback=true` se não houver IA |
+| `POST /v1/campaigns/{id}/summarize` | dono | Resumo da sessão → crônica |
+| `GET /v1/campaigns/{id}/memory?q=` | membro | Busca só no que o jogador pode saber |
+| `GET /v1/campaigns/{id}/export[?full=1]` | membro / dono | Visão filtrada; `full=1` só dono |
+
+**Comandos (`cmd.t`):** `createChar`, `begin`, `move`, `interact`, `search`, `ask`, `attack`, `power`, `item`, `equip`, `dodge`, `help`, `endTurn`, `skip`, `rest`, `settings`, `share`, `end`. Exemplos:
+```json
+{ "cmd": { "t": "move", "char": "c_…", "to": { "x": 12, "y": 8 } } }
+{ "cmd": { "t": "attack", "char": "c_…", "target": "capanga1" } }
+{ "cmd": { "t": "ask", "char": "c_…", "npc": "bento", "topic": "barca" } }
+```
+Em combate simplificado, `move.to.x` é a **faixa de distância** desejada (0 corpo a corpo, 1 perto, 2 longe).
+Erros de regra: `422` com `details.reason` (`not_yours`, `not_your_turn`, `blocked`, `too_far`, `out_of_range`, `action_used`, `no_resource`, …).
+**Tempo real:** o cliente assina `UPDATE` em `campaigns` (Supabase Realtime, filtrado por RLS) e chama `view?since=` ao receber; não há envelope de eventos no canal.

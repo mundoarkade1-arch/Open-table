@@ -7,11 +7,11 @@
     "packages/*"
   ],
   "scripts": {
-    "typecheck": "tsc -b apps/web apps/api packages/rules-engine",
+    "typecheck": "tsc -p packages/rules-engine && tsc -p apps/api && tsc -p apps/web",
     "test": "vitest run",
     "build": "npm run build -w apps/web",
-    "check:bundle": "node scripts/check-bundle.mjs apps/web/dist",
-    "measure": "tsx apps/api/scripts/measure.ts"
+    "check:bundle": "node scripts/check-bundle.mjs apps/web/dist && tsx scripts/check-secrets-in-bundle.ts apps/web/dist",
+    "measure": "tsx apps/api/scripts/measure.ts && tsx apps/api/scripts/measure-engine.ts"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.2.0",

@@ -86,3 +86,9 @@ erDiagram
 
 ## Dimensionamento (limite de 500 MB, TECH_STACK)
 Evento médio ≈ 0,5 KB; 100 mil eventos ≈ 50 MB; narrações ≈ 0,5 KB cada. Estratégia: arquivar eventos antigos e exportar campanhas encerradas.
+
+
+---
+
+# Implementado (migrações `0001_foundation.sql` e `0002_game.sql`)
+Tabelas: `profiles`, `rooms`, `room_members`, `campaigns`, `events`, `game_state`, `ai_usage`. Funções (só `service_role`): `create_room`, `join_room`, `start_campaign`, `append_event`, `commit_game`, `load_game`, `events_for`, `get_state`, `room_roster`, `ai_take`, `export_game`. RLS: clientes **só leem** `profiles`, `rooms`, `room_members`, `campaigns` e `events` (filtrado por visibilidade); `game_state` e `ai_usage` não têm política (invisíveis). **Desvio:** personagens, inventário, mapa, NPCs, missões e segredos vivem dentro de `game_state` (ver `DECISIONS.md`, R13), não em tabelas próprias. Não existem `snapshots`/`session_summaries` separados: o estado é o próprio snapshot e a crônica fica em `game_state`.

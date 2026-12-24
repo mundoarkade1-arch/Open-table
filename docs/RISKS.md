@@ -19,3 +19,6 @@ Probabilidade (P) e Impacto (I): A alta · M média · B baixa.
 | R-13 | Abuso (spam de salas, injeção, custo) | M | M | Rate limit, login obrigatório, orçamento de IA | Segurança |
 | R-14 | Realtime: limite de conexões (200) e mensagens | B | M | Agrupar eventos, medir; alternativa com Durable Objects | Multiplayer |
 | R-15 | Dados pessoais em texto livre | M | M | Aviso, exclusão de campanha/conta | Privacidade |
+| R-16 | Formatos das APIs de IA escritos sem chave real; podem estar errados | A | M | Jogo independe da IA; testar com uma chave e ajustar `apps/api/src/ai.ts` | IA |
+| R-17 | Interface nunca exercitada em navegador/aparelho real | A | A | Primeiro teste manual no PC + 2 celulares; relatar bugs | UX |
+| R-18 | Balanceamento sem playtest | A | M | Ajustar `ENEMY_TEMPLATES`, XP e itens depois das primeiras partidas | Design |

@@ -1,16 +1,14 @@
-# PERFORMANCE_MEASURES (Fase 1)
+# PERFORMANCE_MEASURES
 
-Medido em 2026-12-19.
+Medido em 2026-12-19 com `npm run measure` (Node 22, rede simulada = 0). **Isto é piso de CPU, não prova do runtime do Workers.**
 
-## CPU do Worker (`POST /v1/rooms`)
-- **Método:** `npm run measure` roda o handler em Node 22 com `fetch` simulado (rede = 0), 300 chamadas de aquecimento + 3.000 medidas, `process.cpuUsage`.
-- **Resultado:** p50 = 0,060 ms · p95 = 0,152 ms · p99 = 0,731 ms.
-- **Limite do plano gratuito:** 10 ms de CPU por requisição (`TECH_STACK.md`).
-- **Conclusão provisória:** o código do Worker usa ~1–7% do limite; a lógica pesada (sala, convite, concorrência) roda **no Postgres**, não no Worker. **Não é prova no runtime real:** o Node difere do Workers (TLS, parse de JSON e cold start entram na conta do Workers). **Pendente:** medir em `wrangler dev`/implantação de teste e registrar aqui o p95 real. Sem isso, "o plano gratuito basta?" é **provável, não confirmado**.
+| Operação | p50 | p95 | p99 |
+|---|---|---|---|
+| Handler `POST /v1/rooms` (Worker) | 0,04 ms | 0,11 ms | 0,67 ms |
+| Motor: mover (A* + fog + visão + clone do estado) | 0,17 ms | 0,31 ms | 0,39 ms |
+| Visão filtrada de um jogador | 0,10 ms | 0,18 ms | 0,26 ms |
+| Motor: ataque em combate (inclui turnos inimigos) | 0,09 ms | 0,11 ms | 0,15 ms |
 
-## Bundle do site
-- JS inicial: 393 KB sem compressão, **≈114 KB gzip** (meta: ≤ 200 KB gzip, sem Phaser). CI barra acima de 200 KB.
-- CSS: ≈1 KB gzip.
-
-## Não medido ainda
-LCP em 4G simulado (Lighthouse CI) e latência de realtime: exigem o site publicado e um projeto Supabase.
+- **Limite do plano gratuito:** 10 ms de CPU por requisição. Um comando faz: validar token (rede), `load_game` (rede), motor (~0,3 ms), `commit_game` (rede). A CPU de JavaScript estimada fica **bem abaixo** do limite; a espera por rede não conta como CPU.
+- **Não medido:** CPU real no `workerd`/Cloudflare (inclui TLS e parse de JSON), latência clique→confirmação, propagação por Realtime, LCP em 4G, quadros por segundo do mapa em celular. Todas dependem de implantação e aparelhos reais.
+- **Tamanho:** site ≈ 128 KB comprimido (meta ≤ 200 KB). Worker empacotado ≈ 123 KB (36 KB comprimido), verificado com `wrangler deploy --dry-run`.

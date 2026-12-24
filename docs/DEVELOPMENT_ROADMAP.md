@@ -1,5 +1,7 @@
 # DEVELOPMENT_ROADMAP
 
+> **Atualização 2026-12-19:** as Fases 1 a 7 foram implementadas de uma vez e testadas em simulação (ver `CURRENT_STATUS.md` e `TEST_PLAN.md`, seção "Situação dos testes"). Os `PHASE<N>_PROMPT.md` foram removidos por não serem mais necessários. Este arquivo fica como plano original.
+
 Regra: **não avançar de fase enquanto os critérios de conclusão da atual não forem atendidos.** Cada fase entrega um zip e atualiza `CURRENT_STATUS.md`.
 
 ## Mudança recomendada em relação à divisão de referência

@@ -20,3 +20,22 @@
 - Modelo de moderação de conteúdo além do filtro básico.
 - Estratégia de internacionalização além do pt-BR.
 - Modelo de implantação (domínios, ambientes dev/stage/prod).
+
+---
+
+# Atualização após a implementação (2026-12-19)
+
+## O que NUNCA foi executado (só simulado em testes)
+| # | Ponto | Risco se falhar |
+|---|-------|-----------------|
+| 1 | Supabase real: Auth, RLS com `auth.uid()` verdadeiro, Realtime `postgres_changes` filtrado por RLS | Login/lista em tempo real não funcionam |
+| 2 | Cloudflare real: deploy do Worker e do site (`wrangler`), CPU de 10 ms, rota `/j/CODIGO` com SPA | Configuração a ajustar no primeiro deploy |
+| 3 | Provedores de IA: formatos de requisição do Gemini e "compatível com OpenAI/Ollama" escritos de memória | IA não responde até corrigir o adaptador (o jogo segue sem ela) |
+| 4 | Interface em **navegador e celular reais**: só foi renderizada no servidor (HTML) e compilada; toque, arrastar, zoom, canvas, PWA e Web Speech nunca foram vistos | Bugs visuais/de uso são prováveis |
+| 5 | Leitura do QR por um celular; PWA no iPhone | — |
+| 6 | Playtest de balanceamento (regras, XP, dificuldade dos combates) | Lutas fáceis ou difíceis demais |
+
+## Funcionalidades da especificação que NÃO foram implementadas
+- Importar campanha; descobertas privadas de fog por personagem; proteção automática de jogador desconectado; sugestão de história por IA na criação de personagem; geração de estruturas novas de campanha pela IA; embeddings; limite de armazenamento/arquivamento de eventos; moderação de conteúdo além de filtros simples; assets artísticos de terceiros (há personagens desenhados por código).
+- Armadilhas e condições além de `protegido`, `esquivando`, `ajudado`, `caído` têm dado/regra, mas poucas são aplicadas por inimigos hoje.
+- Aventuras: as três têm estrutura e textos completos, mas são curtas (1 mapa cada).

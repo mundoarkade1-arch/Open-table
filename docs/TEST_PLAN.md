@@ -29,3 +29,32 @@ Unitários (motor de regras, validadores, schemas de IA) · Integração (API + 
 
 ## Critérios gerais
 Cobertura mínima do motor de regras: 90% de linhas; nenhuma falha P0 aberta para encerrar uma fase; segredos varridos a cada PR.
+
+---
+
+# Situação dos testes (2026-12-19) — o que foi realmente executado
+
+Executados automaticamente com `npm test` (74 testes): motor (34), banco/RLS em Postgres em memória (13), Worker ponta a ponta contra o mesmo SQL (22), telas renderizadas com dados reais (4), RNG (6 incluídos nos 34). **Nenhum rodou contra Supabase, Cloudflare, navegador ou aparelho reais.**
+
+| ID | Situação | Evidência / lacuna |
+|----|----------|---------------------|
+| T-01 | Coberto | Criação válida/inválida no motor; ficha idêntica ao reabrir via `view` (API). Sem teste em 2 aparelhos reais |
+| T-02 | Coberto | SQL (4 entram, 5º recusado, duplicata, limite) + API |
+| T-03 | Parcial | Concorrência de 3 jogadores e consistência no API; **latência e Realtime não medidos** |
+| T-04 | Coberto | Parede, água, longe, casa ocupada, porta trancada (motor + API) |
+| T-05 | Coberto | 400 ataques com seeds: dano nos limites, crítico, Defesa e vida |
+| T-06 | Coberto | Replay reproduz estado; cliente não envia totais; `check` barrado |
+| T-07 | Parcial | Saque persiste e só o dono vê; sem teste de inventário em 2 aparelhos |
+| T-08 | Coberto | Visão, eventos, memória, exportação e **prompts da IA** sem segredos |
+| T-09 | Parcial | Estado vem do banco a cada chamada; commit atômico; **queda do Worker no meio não foi simulada** |
+| T-10 | Parcial | `view?since=` entrega o delta; reconexão do Realtime não testada |
+| T-11 | Não testado | Botão "ouvir de novo" existe; Web Speech não exercitada em navegador |
+| T-12 | Coberto | Jogo completo sem IA (3 aventuras jogadas por bots) |
+| T-13 | Coberto | RLS, comandos alheios, fora de turno, `check`/tipos desconhecidos |
+| T-14 | Coberto | Rodadas aleatórias de 3 clientes: visões = banco; replay idêntico |
+| T-15 | Coberto | Fluxo de 12 passos com provedor simulado |
+| T-16 | Coberto | Injeção: alvo inventado vira esclarecimento; estado intacto; texto delimitado |
+| T-17 | Coberto | 429, lixo, queda, failover entre provedores, orçamento diário |
+| T-18 | Coberto | Missões completas nas 3 aventuras |
+| T-19 | Parcial | Exportação filtrada e completa testadas; **importação não existe** |
+| T-20 | Não feito | Limites de plano (100 mil req, 500 MB) não simulados |

@@ -27,6 +27,7 @@ beforeAll(async () => {
   db = new PGlite();
   await db.exec(STUB);
   await db.exec(readFileSync(new URL("../migrations/0001_foundation.sql", import.meta.url), "utf8"));
+  await db.exec(readFileSync(new URL("../migrations/0002_game.sql", import.meta.url), "utf8"));
   for (const n of ["ana", "bia", "caio", "dani", "edu", "fabi"]) {
     const r = await db.query<{ id: string }>(`insert into auth.users (email) values ('${n}@x.com') returning id`);
     ids[n] = r.rows[0].id;
@@ -72,16 +73,16 @@ describe("RLS e ações não autorizadas (T-13)", () => {
     await rpc("join_room", [ids.bia, room.invite_code]);
   });
   it("só o dono cria campanha; precisa de 2+ membros", async () => {
-    await fails(rpc("create_campaign", [ids.bia, room.room_id, "X", "simple"]), "forbidden");
+    await fails(rpc("start_campaign", [ids.bia, room.room_id, "X", "simple", null, "{}"]), "forbidden");
     const solo = await rpc("create_room", [ids.caio, "solo", 4]);
-    await fails(rpc("create_campaign", [ids.caio, solo.room_id, "X", "simple"]), "rule_violation");
-    await fails(rpc("create_campaign", [ids.edu, room.room_id, "X", "epic"]), "invalid_input");
-    camp = await rpc("create_campaign", [ids.edu, room.room_id, "A Última Barca", "simple", "idem-1"]);
+    await fails(rpc("start_campaign", [ids.caio, solo.room_id, "X", "simple", null, "{}"]), "rule_violation");
+    await fails(rpc("start_campaign", [ids.edu, room.room_id, "X", "epic", null, "{}"]), "invalid_input");
+    camp = await rpc("start_campaign", [ids.edu, room.room_id, "A Última Barca", "simple", "idem-1", "{}"]);
     expect(camp.state_version).toBe(1);
   });
   it("repetir a mesma intenção devolve a mesma campanha; outra intenção é duplicata", async () => {
-    expect((await rpc("create_campaign", [ids.edu, room.room_id, "A Última Barca", "simple", "idem-1"])).campaign_id).toBe(camp.campaign_id);
-    await fails(rpc("create_campaign", [ids.edu, room.room_id, "Outra", "simple", "idem-2"]), "duplicate");
+    expect((await rpc("start_campaign", [ids.edu, room.room_id, "A Última Barca", "simple", "idem-1", "{}"])).campaign_id).toBe(camp.campaign_id);
+    await fails(rpc("start_campaign", [ids.edu, room.room_id, "Outra", "simple", "idem-2", "{}"]), "duplicate");
   });
   it("outsider não lê sala, membros, campanha nem eventos de outra campanha", async () => {
     for (const t of ["rooms", "room_members", "campaigns", "events"])

@@ -77,6 +77,27 @@ O Worker confirma o token chamando o Supabase (`/auth/v1/user`) em vez de verifi
 ### R12 (Fase 1). Regras de produto assumidas
 Campanha exige ao menos 2 jogadores na sala; uma campanha por sala; código de convite vale 24 h; 5 salas por hora por usuário. Revisáveis.
 
+### R13 (Fases 2–5). Estado do jogo em documento versionado
+O estado dinâmico (personagens, mapa, combate, missões) fica em `game_state` (jsonb) + log `events`, gravados juntos por `commit_game` com versão esperada. **Desvio de `DATABASE.md`**, que previa tabelas separadas para personagens, inventário, entidades etc. Motivo: o motor é puro (estado → estado), o servidor filtra por jogador antes de responder, e um documento único torna a gravação atômica e o replay simples. Custo: consultas SQL por personagem/inventário ficam menos naturais; nenhum cliente lê `game_state` direto.
+
+### R14. Mapa em Canvas 2D, não Phaser
+O mapa (câmera, zoom, fog, personagens em camadas) é desenhado em Canvas 2D. **Desvio de R5.** Motivo: mantém o bundle em ≈128 KB (meta ≤ 200 KB) e evita 1 MB de dependência para uma grade 2D. Reavaliar Phaser se entrarem animações de sprites reais. Personagens são **camadas desenhadas por código** (corpo, cabelo, roupa, acessório), assets provisórios sem arquivos de terceiros.
+
+### R15. Comando unificado
+Ações de jogo usam `POST /v1/campaigns/{id}/commands` com `{cmd:{t:...}}` em vez de um endpoint por ação (`API_CONTRACTS.md`, seção "Implementado"). O servidor aceita uma lista fechada de comandos; `check` só nasce da IA no servidor.
+
+### R16. Campanha "criada pela IA" e "personalizada"
+A IA **reescreve só o texto** (título, premissa, nomes, falas, missões, finais) sobre uma das 3 estruturas validadas; ids, gatilhos, números e mapa não mudam (`reskin` + `validateBlueprint`). Estruturas totalmente novas geradas por IA ficam para depois (mapa por IA é arriscado).
+
+### R17. Escopo reduzido de mecânicas (a revisar com playtest)
+Fog de guerra é **do grupo** (sem descoberta privada por personagem); combate simplificado usa **uma distância compartilhada** (3 faixas); descanso longo só avança o dia quando todos descansam; jogador desconectado não é "protegido" automaticamente (o dono pode pular o turno).
+
+### R18. Narração da IA com travas
+A narração da IA só é aceita se: não passar do limite da categoria; não conter números que não estejam nos fatos do turno; não conter links, código ou marcações; não repetir as últimas narrações. Caso contrário vale o modelo fixo. A IA nunca recebe segredos (testado).
+
+### R19. Exportação
+Qualquer membro exporta **sua visão filtrada**. O dono pode baixar o **backup completo** (`?full=1`), que contém spoilers. **Não há importação** ainda.
+
 ## Pendentes
 | ID | Pergunta | Por que importa | Se adiar |
 |----|----------|-----------------|----------|
