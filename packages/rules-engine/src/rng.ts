@@ -1,5 +1,5 @@
 export type Roll = { id: string; spec: string; seed: string; counter: number; dice: number[]; modifier: number; total: number };
-export interface Rng { next(spec: string): Roll }
+export interface Rng { next(spec: string): Roll; readonly counter: number }
 
 // mulberry32: pequeno, rápido e suficiente para jogo (não é criptográfico).
 // shortcut: previsível para quem souber a seed; seeds ficam só no servidor. Trocar por CSPRNG se houver aposta real.
@@ -24,6 +24,7 @@ const SPEC = /^(\d{0,2})d(\d{1,3})([+-]\d{1,3})?$/;
 export function createRng(seed: string, startCounter = 0): Rng {
   let counter = startCounter;
   return {
+    get counter() { return counter; },
     next(spec: string): Roll {
       const m = SPEC.exec(spec.replace(/\s/g, ""));
       if (!m) throw new Error(`invalid_roll_spec: ${spec}`);

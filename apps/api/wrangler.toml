@@ -6,4 +6,10 @@ compatibility_date = "2026-12-01"
 SUPABASE_URL = "https://SEU-PROJETO.supabase.co"
 ALLOWED_ORIGIN = "https://SEU-SITE.workers.dev"
 
+# IA (opcional) — descomente e ajuste:
+# AI_PROVIDERS = "gemini"
+# AI_DAILY_CALLS = "60"
+# GEMINI_MODEL = "gemini-2.0-flash"
+
 # Segredos (NÃO colocar aqui): wrangler secret put SUPABASE_SERVICE_KEY ; wrangler secret put SUPABASE_ANON_KEY
+# wrangler secret put GEMINI_API_KEY   (se usar Gemini)

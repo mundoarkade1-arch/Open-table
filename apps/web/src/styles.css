@@ -23,3 +23,13 @@ ul.members li{display:flex;justify-content:space-between;padding:8px 0;border-bo
 .badge{font-size:.75rem;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:1px 8px}
 .offline{background:var(--danger);text-align:center;padding:4px;font-size:.9rem}
 @media (prefers-reduced-motion:no-preference){.card{transition:border-color .2s}.card:hover{border-color:#6b513a}}
+textarea{font:inherit}
+.mesa{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:14px}
+@media (max-width:899px){.mesa{grid-template-columns:1fr}}
+.side .card{margin:0 0 12px}
+.party{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.bar{height:8px;background:#1b1410;border-radius:4px;margin:4px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:8px 0}.tabs button{flex:none}
+.dice{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--parch);color:#2a1f18;padding:12px 20px;border-radius:12px;font-size:1.2rem;box-shadow:0 8px 24px #000a;z-index:10}
+.wrap.wide{max-width:1280px}
+table{width:100%}td{padding:2px 6px;border-bottom:1px solid #3a2c20}

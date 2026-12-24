@@ -3,6 +3,7 @@ import type { Session } from "@supabase/supabase-js";
 import QRCode from "qrcode";
 import { supabase, configured } from "./supabase";
 import { api, ApiError } from "./api";
+import Game from "./Game";
 
 type Room = { id: string; name: string; invite_code: string; status: string; owner_id: string; max_players: number };
 type Member = { user_id: string; role: string; profiles: { display_name: string } | null };
@@ -30,7 +31,7 @@ export default function App() {
   return (
     <>
       {!online && <div className="offline" role="status">Sem conexão. Reconectando…</div>}
-      <div className="wrap">
+      <div className="wrap wide">
         <h1>Open Table</h1>
         {!session ? <Login /> : roomId ? <Lobby roomId={roomId} userId={session.user.id} onLeave={() => setRoomId(null)} /> : <Home onOpen={setRoomId} />}
         {session && <p className="muted"><button className="ghost" onClick={() => supabase.auth.signOut()}>Sair</button></p>}
@@ -109,7 +110,9 @@ function Home({ onOpen }: { onOpen: (id: string) => void }) {
 
 function Lobby({ roomId, userId, onLeave }: { roomId: string; userId: string; onLeave: () => void }) {
   const [room, setRoom] = useState<Room | null>(null); const [members, setMembers] = useState<Member[]>([]); const [camp, setCamp] = useState<Campaign>(null);
-  const [qr, setQr] = useState(""); const [title, setTitle] = useState(""); const [mode, setMode] = useState("simple"); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
+  const [qr, setQr] = useState(""); const [adv, setAdv] = useState("barca"); const [mode, setMode] = useState("simple"); const [desc, setDesc] = useState(""); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
+  const [advs, setAdvs] = useState<{ adventures: { id: string; title: string; tone: string; blurb: string }[]; ai: boolean }>({ adventures: [], ai: false });
+  useEffect(() => { api<typeof advs>("/v1/adventures").then(setAdvs).catch(() => {}); }, []);
 
   const load = useCallback(async () => {
     const [r, m, c] = await Promise.all([
@@ -136,10 +139,11 @@ function Lobby({ roomId, userId, onLeave }: { roomId: string; userId: string; on
 
   if (!room) return <p className="muted">Carregando a mesa…</p>;
   const isOwner = room.owner_id === userId;
+  if (camp) return <Game campaignId={camp.id} aiOn={advs.ai} onLeave={onLeave} />;
 
   const start = async () => {
     setBusy(true); setErr("");
-    try { await api("/v1/campaigns", { body: { room_id: room.id, title, mode }, idempotencyKey: crypto.randomUUID() }); await load(); }
+    try { await api("/v1/campaigns", { body: { room_id: room.id, adventure: adv, mode, description: desc || undefined }, idempotencyKey: crypto.randomUUID() }); await load(); }
     catch (e) { setErr(msg(e)); } finally { setBusy(false); }
   };
 
@@ -154,14 +158,16 @@ function Lobby({ roomId, userId, onLeave }: { roomId: string; userId: string; on
       </div>
       <div className="card"><h3>Jogadores ({members.length}/{room.max_players})</h3>
         <ul className="members">{members.map((m) => <li key={m.user_id}><span>{m.profiles?.display_name ?? "jogador"}{m.user_id === userId && " (você)"}</span>{m.role === "owner" && <span className="badge">mestre da mesa</span>}</li>)}</ul></div>
-      {camp ? <div className="card parch"><h3>Campanha iniciada</h3><p><strong>{camp.title}</strong> — modo {camp.mode === "simple" ? "simplificado" : "avançado"}.</p><p className="muted">Personagens, mapa e mestre de IA chegam nas próximas fases.</p></div>
-        : isOwner ? <div className="card"><h3>Iniciar campanha</h3>
-          <label htmlFor="ct">Título</label><input id="ct" value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} />
-          <label htmlFor="md">Modo de regras</label><select id="md" value={mode} onChange={(e) => setMode(e.target.value)}><option value="simple">Simplificado</option><option value="advanced">Avançado</option></select>
+      {isOwner ? <div className="card"><h3>Escolher a aventura</h3>
+          {advs.adventures.map((a) => <label key={a.id} className="card" style={{ display: "block", borderColor: adv === a.id ? "#d9a441" : undefined }}><input type="radio" name="adv" style={{ width: "auto", minHeight: 0, marginRight: 8 }} checked={adv === a.id} onChange={() => setAdv(a.id)} /><strong>{a.title}</strong> <span className="badge">{a.tone}</span><div className="muted">{a.blurb}</div></label>)}
+          {advs.ai && <><label className="card" style={{ display: "block", borderColor: adv === "ai" ? "#d9a441" : undefined }}><input type="radio" name="adv" style={{ width: "auto", minHeight: 0, marginRight: 8 }} checked={adv === "ai"} onChange={() => setAdv("ai")} /><strong>Criada pela IA</strong><div className="muted">A IA reescreve o enredo sobre uma estrutura segura.</div></label>
+            <label className="card" style={{ display: "block", borderColor: adv === "custom" ? "#d9a441" : undefined }}><input type="radio" name="adv" style={{ width: "auto", minHeight: 0, marginRight: 8 }} checked={adv === "custom"} onChange={() => setAdv("custom")} /><strong>Personalizada</strong><div className="muted">Descreva o que você quer.</div></label>
+            {(adv === "ai" || adv === "custom") && <><label htmlFor="ds">{adv === "custom" ? "Descreva a campanha" : "Tema ou tom (opcional)"}</label><input id="ds" value={desc} maxLength={600} onChange={(e) => setDesc(e.target.value)} /></>}</>}
+          <label htmlFor="md">Modo de regras</label><select id="md" value={mode} onChange={(e) => setMode(e.target.value)}><option value="simple">Simplificado (para iniciantes)</option><option value="advanced">Avançado</option></select>
           {members.length < 2 && <p className="muted">É preciso ao menos 2 jogadores na sala.</p>}
           {err && <p className="err" role="alert">{err}</p>}
-          <p><button disabled={busy || !title.trim() || members.length < 2} onClick={start}>Iniciar</button></p></div>
-          : <p className="muted">Aguardando o dono da sala iniciar a campanha…</p>}
+          <p><button disabled={busy || members.length < 2} onClick={start}>Iniciar campanha</button></p></div>
+        : <p className="muted">Aguardando o dono da sala iniciar a campanha…</p>}
     </>
   );
 }
