@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-tsc
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.wrangler
+.dev.vars
