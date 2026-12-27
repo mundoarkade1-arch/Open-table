@@ -21,25 +21,16 @@ npm run measure   # CPU do handler e do motor
 ```
 
 ## Colocar no ar (uma vez)
-Precisa de contas gratuitas no Supabase e na Cloudflare. **Estes passos não foram executados por quem escreveu o código** (sem acesso às contas): confira cada um.
+Precisa de contas gratuitas no Supabase e na Cloudflare. Nenhum comando de terminal é necessário.
 
-1. **Supabase:** crie um projeto. Em *SQL Editor*, execute **na ordem** `supabase/migrations/0001_foundation.sql` e `supabase/migrations/0002_game.sql`.
-2. **Supabase → Authentication → URL Configuration:** coloque a URL do site em *Site URL* e em *Redirect URLs*. Decida se quer confirmação por e-mail (Authentication → Providers → Email).
-3. **Supabase → Project Settings → API:** copie *Project URL*, a chave **anon** (pública) e a chave **service_role** (secreta — só vai para o Worker).
-4. **Worker:**
-   ```bash
-   cd apps/api
-   # edite wrangler.toml: SUPABASE_URL e ALLOWED_ORIGIN (a URL do site)
-   npx wrangler secret put SUPABASE_ANON_KEY
-   npx wrangler secret put SUPABASE_SERVICE_KEY
-   npx wrangler deploy
-   ```
-5. **Site:** crie `apps/web/.env.local` com `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` e `VITE_API_URL` (URL do Worker, sem barra no fim) e rode:
-   ```bash
-   npm run build && cd apps/web && npx wrangler deploy
-   ```
-   O `wrangler.toml` do site usa `not_found_handling = "single-page-application"` para o link `/j/CODIGO` abrir o app. (Sintaxe de assets conferida na documentação em 2026-12; reconfirme se o deploy reclamar.)
-6. Abra o site no PC, crie a sala, e entre pelo celular com o QR.
+1. **Supabase:** crie um projeto e execute **na ordem**, no *SQL Editor*, os arquivos de `supabase/migrations/` (`0001`, `0002`, `0003`). Em *Authentication → Providers → Email*, desative **Confirm email** para testar sem depender de e-mail (reative depois).
+2. **Supabase → Project Settings → API:** anote a *Project URL*, a chave **anon** (pública) e a chave **service_role** (secreta, vai só para o Worker).
+3. **Worker (API) na Cloudflare:** *Workers & Pages → Create → Import a repository* → escolha este repositório. Nome `open-table-api`, *Root directory* `apps/api`, comando de deploy `npx wrangler deploy`. Depois, em *Settings → Variables and Secrets*, crie como **Secret**: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_KEY` e `ALLOWED_ORIGIN` (preencha este último no passo 5).
+4. **Site na Cloudflare:** *Create → Import a repository* → mesmo repositório. Nome `open-table-web`, *Root directory* vazio (raiz). *Build command:* `npm ci && npm run build`. Em *Build variables* defina `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` e `VITE_API_URL` (endereço do Worker, sem barra no fim). Para publicar a pasta `apps/web/dist`, o `apps/web/wrangler.toml` já indica a pasta e o modo de página única (`/j/CODIGO` abre o app); use como comando de deploy `cd apps/web && npx wrangler deploy`.
+5. Copie o endereço do site e salve em `ALLOWED_ORIGIN` do Worker (passo 3). Em **Supabase → Authentication → URL Configuration**, ponha o mesmo endereço em *Site URL*.
+6. Abra o site no PC, crie a sala e entre pelo celular com o QR.
+
+(Os nomes exatos dos menus da Cloudflare mudam com frequência; confira na tela. Estes passos **não foram executados** por quem escreveu o código.)
 
 ## Segurança em uma linha
 A chave `service_role` só existe no Worker. O site usa a chave `anon` e só **lê**, filtrado por RLS. Toda escrita passa pelo Worker. O CI falha se o bundle tiver uma chave de serviço.

@@ -2,14 +2,10 @@ name = "open-table-api"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 
-[vars]
-SUPABASE_URL = "https://SEU-PROJETO.supabase.co"
-ALLOWED_ORIGIN = "https://SEU-SITE.workers.dev"
-
-# IA (opcional) — descomente e ajuste:
-# AI_PROVIDERS = "gemini"
-# AI_DAILY_CALLS = "60"
-# GEMINI_MODEL = "gemini-2.0-flash"
-
-# Segredos (NÃO colocar aqui): wrangler secret put SUPABASE_SERVICE_KEY ; wrangler secret put SUPABASE_ANON_KEY
-# wrangler secret put GEMINI_API_KEY   (se usar Gemini)
+# NENHUM valor fica neste arquivo. Configure em Cloudflare → Workers → open-table-api → Settings → Variables and Secrets
+# (tipo "Secret", assim sobrevivem a cada deploy):
+#   SUPABASE_URL          https://<projeto>.supabase.co
+#   SUPABASE_ANON_KEY     chave pública (anon)
+#   SUPABASE_SERVICE_KEY  chave secreta (service_role) — nunca no GitHub, nunca no site
+#   ALLOWED_ORIGIN        endereço exato do site, sem barra no fim (ex.: https://open-table-web.SEU.workers.dev)
+# IA (opcional): AI_PROVIDERS = gemini · GEMINI_API_KEY · AI_DAILY_CALLS = 60
