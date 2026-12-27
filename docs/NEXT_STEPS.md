@@ -3,7 +3,7 @@
 Código das Fases 1–7 está escrito e testado em simulação (`CURRENT_STATUS.md`). O que resta depende de contas, aparelhos e decisões suas.
 
 ## 1. Implantar (README.md, seção "Colocar no ar")
-Supabase (2 migrações) → Worker → site. Tempo estimado: 30 a 60 minutos na primeira vez.
+Banco já está no ar (projeto `open-table`, migrações 0001–0003). Falta um único projeto na Cloudflare (site + API) e o segredo `SUPABASE_SERVICE_KEY`. Cerca de 10 minutos.
 
 ## 2. Primeiro teste manual (30 min, 1 PC + 2 celulares)
 1. PC: criar conta, criar sala, escolher "A Última Barca", modo simplificado.

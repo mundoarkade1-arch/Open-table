@@ -1,4 +1,4 @@
-import { supabase } from "./supabase";
+import { API_URL, supabase } from "./supabase";
 
 export class ApiError extends Error { constructor(public code: string, message: string) { super(message); } }
 
@@ -7,7 +7,7 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   const token = data.session?.access_token;
   let r: Response;
   try {
-    r = await fetch(`${import.meta.env.VITE_API_URL}${path}`, {
+    r = await fetch(`${API_URL}${path}`, {
       method: init.method ?? (init.body ? "POST" : "GET"),
       headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}), ...(init.idempotencyKey ? { "idempotency-key": init.idempotencyKey } : {}) },
       body: init.body ? JSON.stringify(init.body) : undefined,

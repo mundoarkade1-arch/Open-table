@@ -39,7 +39,9 @@ const CMD_TYPES = new Set(["createChar", "begin", "move", "interact", "search", 
 const ROUTE = /^\/v1\/(adventures|rooms|rooms\/join|campaigns|campaigns\/[^/]+\/(view|commands|actions|summarize|memory|export))$/;
 
 export default {
-  async fetch(req: Request, env: Env, ctx?: { waitUntil(p: Promise<unknown>): void }): Promise<Response> {
+  async fetch(req: Request, env0: Env, ctx?: { waitUntil(p: Promise<unknown>): void }): Promise<Response> {
+    // site e API no mesmo endereço: sem ALLOWED_ORIGIN, usa a origem da própria requisição
+    const env: Env = { ...env0, ALLOWED_ORIGIN: env0.ALLOWED_ORIGIN || new URL(req.url).origin };
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors(env), "access-control-allow-headers": "authorization, content-type, idempotency-key", "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-max-age": "86400" } });
     const url = new URL(req.url); const path = url.pathname;
     if (!ROUTE.test(path)) return fail(env, "not_found");

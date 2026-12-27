@@ -88,6 +88,14 @@ describe("autenticação e borda", () => {
   it("lista aventuras e informa se há IA", async () => { const r = await call(await newUser(), "GET", "/v1/adventures"); expect(r.body.adventures).toHaveLength(3); expect(r.body.ai).toBe(false); });
 });
 
+describe("site e API no mesmo endereço", () => {
+  it("sem ALLOWED_ORIGIN o link de convite usa a origem da requisição", async () => {
+    env = { ...ENV, ALLOWED_ORIGIN: "" }; const u = await newUser();
+    const r = await worker.fetch(new Request("https://open-table.exemplo.workers.dev/v1/rooms", { method: "POST", headers: { authorization: `Bearer ${u}`, "content-type": "application/json" }, body: JSON.stringify({ name: "M" }) }), env, ctx);
+    const b = (await r.json()) as any; expect(r.status).toBe(201); expect(b.join_url).toBe(`https://open-table.exemplo.workers.dev/j/${b.invite_code}`);
+  });
+});
+
 describe("sala → campanha → jogo (T-02, T-13)", () => {
   it("só o dono inicia; mínimo 2; aventura desconhecida e IA indisponível são recusadas", async () => {
     const a = await newUser(), b = await newUser(); const room = (await call(a, "POST", "/v1/rooms", { name: "M" })).body;

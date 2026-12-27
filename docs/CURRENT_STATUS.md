@@ -23,7 +23,7 @@ Enviar o zip mais recente. Ler este arquivo, `NEXT_STEPS.md`, `DECISIONS.md`. Os
 Nada rodou em Supabase/Cloudflare/navegador/celular reais; IA nunca chamada com chave real; sem playtest; CPU real do Worker não medida; Realtime e voz não exercitados.
 
 ## Próximo passo
-`NEXT_STEPS.md`: implantar e fazer o primeiro teste manual.
+Banco no ar (Supabase, projeto `open-table`, testado). Falta publicar na Cloudflare (`README.md`) e fazer o primeiro teste manual (`NEXT_STEPS.md`).
 
 ## Pendências do proprietário
 P1 nome · P2 provedor de IA · P3 estilo visual.

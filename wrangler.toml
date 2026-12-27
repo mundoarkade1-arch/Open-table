@@ -1,0 +1,19 @@
+# Um único projeto na Cloudflare: o Worker atende /v1/* (API) e o site (apps/web/dist) é servido como arquivos estáticos.
+name = "open-table"
+main = "apps/api/src/index.ts"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./apps/web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"   # /j/CODIGO abre o app
+run_worker_first = ["/v1/*"]                     # só a API passa pelo Worker
+
+# Valores PÚBLICOS (iguais aos que o navegador já recebe):
+[vars]
+SUPABASE_URL = "https://yeaylereddcemfukjckr.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_BoeV_zOkCydhM8kVxilL8A_twJ4EV7Y"
+
+# Único SEGREDO (nunca neste arquivo): configure em Cloudflare → Workers → open-table → Settings → Variables and Secrets
+#   SUPABASE_SERVICE_KEY   chave "service_role" do Supabase
+# Opcional (IA): AI_PROVIDERS="gemini", AI_DAILY_CALLS="60" em [vars]; GEMINI_API_KEY como segredo.

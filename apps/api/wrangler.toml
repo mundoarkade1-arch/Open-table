@@ -1,11 +1,1 @@
-name = "open-table-api"
-main = "src/index.ts"
-compatibility_date = "2026-12-01"
-
-# NENHUM valor fica neste arquivo. Configure em Cloudflare → Workers → open-table-api → Settings → Variables and Secrets
-# (tipo "Secret", assim sobrevivem a cada deploy):
-#   SUPABASE_URL          https://<projeto>.supabase.co
-#   SUPABASE_ANON_KEY     chave pública (anon)
-#   SUPABASE_SERVICE_KEY  chave secreta (service_role) — nunca no GitHub, nunca no site
-#   ALLOWED_ORIGIN        endereço exato do site, sem barra no fim (ex.: https://open-table-web.SEU.workers.dev)
-# IA (opcional): AI_PROVIDERS = gemini · GEMINI_API_KEY · AI_DAILY_CALLS = 60
+# Sem uso: a configuração de deploy fica no wrangler.toml da RAIZ do repositório (site + API num só projeto).

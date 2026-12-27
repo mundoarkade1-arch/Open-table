@@ -25,7 +25,7 @@ export default function App() {
     return () => { data.subscription.unsubscribe(); removeEventListener("online", on); removeEventListener("offline", off); };
   }, []);
 
-  if (!configured) return <div className="wrap"><h1>Open Table</h1><p className="err">Configuração ausente: defina VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY e VITE_API_URL (veja .env.example).</p></div>;
+  if (!configured) return <div className="wrap"><h1>Open Table</h1><p className="err">Configuração ausente (veja o README).</p></div>;
   if (session === undefined) return <div className="wrap"><p className="muted">Carregando…</p></div>;
 
   return (
